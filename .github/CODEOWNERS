@@ -1,0 +1,13 @@
+# Who reviews a change to the paths the review-verdict merger never merges
+# (.github/automerge-never). Widening what merges without a person is a person's review.
+
+/.github/automerge-never @danielvogler
+/.github/CODEOWNERS @danielvogler
+/hooks/ @danielvogler
+/cookiecutter.json @danielvogler
+/{{cookiecutter.project_slug}}/infra/ @danielvogler
+/{{cookiecutter.project_slug}}/deployment/ @danielvogler
+/{{cookiecutter.project_slug}}/.github/ @danielvogler
+/{{cookiecutter.project_slug}}/.claude/ @danielvogler
+/.secrets.baseline @danielvogler
+/.pre-commit-config.yaml @danielvogler

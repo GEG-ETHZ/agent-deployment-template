@@ -1,0 +1,16 @@
+# Paths the review-verdict merger never merges: a change here waits for a person.
+# Read from main, never from the pull request. The merger already holds back its fixed
+# list in every repository: .github/, .claude/, AGENTS.md, CLAUDE.md, prompts/, skills/,
+# CODEOWNERS, licence files and build files. List here only what this repository adds.
+# Gitignore-style patterns, one per line. Changing this file is itself a reviewed change.
+
+# Code that runs when a repository is generated, and what it generates for infrastructure, deployment and CI
+hooks/
+cookiecutter.json
+{{cookiecutter.project_slug}}/infra/
+{{cookiecutter.project_slug}}/deployment/
+{{cookiecutter.project_slug}}/.github/
+{{cookiecutter.project_slug}}/.claude/
+# Secret scanning and its exceptions
+.secrets.baseline
+.pre-commit-config.yaml
