@@ -1,0 +1,135 @@
+name: agents
+
+# agent-swarm's caller (callers/agents.yml), cut down for a public repository: the reviewer,
+# triage and the weekly secrets scan only. The loop, the refiner and the docs keeper edit files
+# and run code this repository defines, which anyone can propose here (agent-swarm#280); the
+# Dependabot merge job calls agent-swarm, which a public repository cannot. Change nothing in
+# this file except the `extra` lines.
+#
+# A public repository cannot call agent-swarm, which is internal: the `uses:` lines name
+# GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main, which follows agent-swarm's
+# `release` branch (agent-swarm docs/operations.md, "Publishing the workflow for public
+# repositories"). Triage and a `/agent review` comment start nothing unless the person has
+# write access. The five secrets are passed by name; the agents get no other secret of this
+# repository or organisation.
+#
+# Needs: the agent GitHub App installed on this repository, the repository listed in
+# agent-swarm's infra/geg-agents-gpch/vertex/terraform.tfvars, and the organisation secrets
+# AGENT_APP_CLIENT_ID, AGENT_APP_PRIVATE_KEY, GCP_WORKLOAD_IDENTITY_PROVIDER,
+# GCP_SERVICE_ACCOUNT and GCP_PROJECT_ID.
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened, synchronize]
+  issue_comment:
+    types: [created]
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "0 4 * * 1" # secrets agent, Monday 04:00 UTC
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: "Which agent to run now"
+        type: choice
+        options: [review, triage, secrets]
+        required: true
+      number:
+        description: "Pull request number (review) or issue number (triage)"
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  # Every pull-request event starts the reviewer; the workflow then reviews an agent's
+  # pull request on every push, a person's once (tools/review_target.py). The "opened"
+  # event alone is not enough: GitHub drops it on a pull request that conflicts. A pull
+  # request from a fork is skipped: its run would hold no secrets and could only fail. A
+  # member's `/agent review` comment on a pull request reviews it again, now, unless the
+  # pull request is from a fork: the workflow refuses that one too.
+  review:
+    if: >-
+      (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+        && github.event.pull_request.head.repo.full_name == github.repository
+        && (!github.event.pull_request.draft || startsWith(github.head_ref, 'agent/'))) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot'
+        && startsWith(github.event.comment.body, '/agent review')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.agent == 'review')
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
+    permissions:
+      contents: read
+      id-token: write
+    secrets:
+      AGENT_APP_CLIENT_ID: ${{ secrets.AGENT_APP_CLIENT_ID }}
+      AGENT_APP_PRIVATE_KEY: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+      GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+    with:
+      agent: review
+      number: ${{ format('{0}', github.event.pull_request.number || github.event.issue.number || inputs.number) }}
+      timeout_minutes: 15
+      # What the reviewer cannot see in the diff; delete a line that does not apply. A longer
+      # list belongs in a `Review focus` section of this repository's AGENTS.md, which the
+      # reviewer reads too (agent-swarm/docs/legibility.md, "Review focus").
+      extra: |
+        - High risk here: files under `{{cookiecutter.project_slug}}/` are what every generated project starts from; a broken Jinja variable, workflow or `infra/agent/` file reaches every new project.
+        - Deliberate, not a finding: Jinja in files under `{{cookiecutter.project_slug}}/` that makes them unrunnable as they stand; `make validate` tests them.
+        - Called from elsewhere: generated projects pull template changes with `cruft update`.
+
+  triage:
+    # An issue an agent files (the loop's audit findings) already has its shape; triaging it
+    # costs a run and asks a bot for a "done when". On a public repository anyone can open an
+    # issue: the workflow ends the run before the checkout unless the person has write access
+    # (agent.yml, "Check that a person with write access started the run").
+    if: >-
+      (github.event_name == 'issues' && github.event.action == 'opened' && github.event.sender.type != 'Bot') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+        && github.event.pull_request.head.repo.full_name == github.repository
+        && !startsWith(github.head_ref, 'agent/')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.agent == 'triage')
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
+    permissions:
+      contents: read
+      id-token: write
+    secrets:
+      AGENT_APP_CLIENT_ID: ${{ secrets.AGENT_APP_CLIENT_ID }}
+      AGENT_APP_PRIVATE_KEY: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+      GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+    with:
+      agent: triage
+      number: ${{ format('{0}', github.event.issue.number || github.event.pull_request.number || inputs.number) }}
+      timeout_minutes: 10
+      # The repository that holds the board's Topics and Features, if parents live elsewhere;
+      # the App must be installed on it. Leave the line out if parents are in this repository.
+      board_repository: geg-ops
+      # Your organisation's board and conventions; delete a line that does not apply.
+      extra: |
+        - Project board: number 7, owner GEG-ETHZ.
+        - Issue types: Topic, Feature, Task, Bug; default Task. Hierarchy: Topic > Feature > Task or Bug.
+        - Title convention: `PILLAR Topic: what it is`, with the parent's pillar and Topic, e.g. `AI Agentic Infrastructure: ...`.
+
+  # The secrets agent: a pinned gitleaks scan of the last seven days of commits and the
+  # current tree runs first; the model starts only if it found something, and sees only
+  # rule, file, line and commit. It allowlists fixtures, replaces a live secret with an
+  # environment read in one pull request, and asks for rotation in one issue.
+  secrets:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 4 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && inputs.agent == 'secrets')
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
+    permissions:
+      contents: read
+      id-token: write
+    secrets:
+      AGENT_APP_CLIENT_ID: ${{ secrets.AGENT_APP_CLIENT_ID }}
+      AGENT_APP_PRIVATE_KEY: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+      GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+    with:
+      agent: secrets
+      timeout_minutes: 30
