@@ -317,7 +317,7 @@ top to bottom against the actual generated tree and confirm:
       `.env.example` actually reference.
 - [ ] `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md` render without leftover `{{ }}` /
       `{% %}` template syntax anywhere — also check `README.md`, `CLAUDE.md`,
-      `CHANGELOG.md`, `LICENSE`, `pyproject.toml`.
+      `LICENSE`, `pyproject.toml`.
 
 ### 2c. GitHub repo mechanics (needs a real GitHub repo, not just local files)
 

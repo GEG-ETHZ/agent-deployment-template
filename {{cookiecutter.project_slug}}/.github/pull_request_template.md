@@ -13,7 +13,3 @@
 - [ ] Type check passes (`make typecheck`)
 - [ ] Promptfoo eval passes (`make eval`) — for prompt or tool changes
 - [ ] Tested locally with `make dev`
-
-## CHANGELOG
-
-<!-- Add an entry under [Unreleased] in CHANGELOG.md for user-facing changes. -->
