@@ -1,0 +1,13 @@
+# Who reviews a change to the paths the review-verdict merger never merges
+# (.github/automerge-never). Widening what merges without a person is a person's review.
+
+/.github/automerge-never @GEG-ETHZ/geg-computing-ai
+/.github/CODEOWNERS @GEG-ETHZ/geg-computing-ai
+/hooks/ @GEG-ETHZ/geg-computing-ai
+/cookiecutter.json @GEG-ETHZ/geg-computing-ai
+/{{cookiecutter.project_slug}}/infra/ @GEG-ETHZ/geg-computing-ai
+/{{cookiecutter.project_slug}}/deployment/ @GEG-ETHZ/geg-computing-ai
+/{{cookiecutter.project_slug}}/.github/ @GEG-ETHZ/geg-computing-ai
+/{{cookiecutter.project_slug}}/.claude/ @GEG-ETHZ/geg-computing-ai
+/.secrets.baseline @GEG-ETHZ/geg-computing-ai
+/.pre-commit-config.yaml @GEG-ETHZ/geg-computing-ai
