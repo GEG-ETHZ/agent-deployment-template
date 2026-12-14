@@ -2,8 +2,8 @@ name: Lint PR Title
 
 # The commit-msg hook (commitizen) validates commit messages on the contributor's branch.
 # A squash merge discards those and uses the PR title as the commit subject on main, so
-# without this job the one string that reaches permanent history — and that `cz bump` reads
-# to build CHANGELOG.md — is the only one nothing checks. The hook is also local, so it is
+# without this job the one string that reaches permanent history — and that the GitHub release
+# lists as what changed — is the only one nothing checks. The hook is also local, so it is
 # bypassable with `--no-verify` or by committing through the GitHub web UI.
 
 on:

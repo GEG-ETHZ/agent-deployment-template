@@ -53,11 +53,10 @@ This template is versioned independently from any generated project. Version bum
 
 #### Cutting a release
 
-1. Make sure every change since the last release is recorded under `[Unreleased]` in `CHANGELOG.md`
-2. Rename `[Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` (leave a fresh empty `[Unreleased]` above it)
-3. Commit the CHANGELOG update
-4. Tag the release commit: `git tag -a vX.Y.Z -m "vX.Y.Z: <one-line summary>"`
-5. Push the tag with `git push --tags` (tags are how generated projects pin upgrades — see below)
+1. Tag the release commit: `git tag -a vX.Y.Z -m "vX.Y.Z: <one-line summary>"`
+2. Push the tag with `git push --tags` (tags are how generated projects pin upgrades — see below)
+3. Create the GitHub release: `gh release create vX.Y.Z --generate-notes`. Its notes list what
+   changed, from the merged pull requests' titles; there is no `CHANGELOG.md`.
 
 #### How generated projects consume a release
 
@@ -69,8 +68,8 @@ include half-finished work. Instead, point it at a tagged release so upgrades ar
 cruft update --checkout v2.1.0
 ```
 
-Check that release's `CHANGELOG.md` entry first to know what the update will actually change
-before running it.
+Read that release's notes first (`gh release view v2.1.0`) to know what the update will
+actually change before running it.
 
 ## Part B — changing the code
 
@@ -124,7 +123,7 @@ in `{% raw %}...{% endraw %}`.
 - **Conventional commits** enforced by commitizen: `feat(scope): description`
 - **Pre-commit hooks**: ruff (lint + format), pyright, detect-secrets, markdownlint
 - Run `make pre-commit` before every commit; never use `--no-verify`
-- Update `CHANGELOG.md` under `[Unreleased]` for every user-facing change
+- No `CHANGELOG.md`: the GitHub release lists what changed, from the merged pull requests' titles
 - No `print()` in Python package code — use `logging`
 
 ### Pre-commit (required)
@@ -150,9 +149,10 @@ Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`
 
 The commit-msg hook will reject non-conforming commits.
 
-### CHANGELOG
+### Release notes
 
-Update `CHANGELOG.md` under `[Unreleased]` for every user-facing change before committing. Use Keep a Changelog format.
+There is no `CHANGELOG.md`. The GitHub release lists what changed, from the merged pull
+requests' titles, so a PR title says what changed for someone using the template.
 
 ### Things that will bite you
 
@@ -183,5 +183,5 @@ Update `CHANGELOG.md` under `[Unreleased]` for every user-facing change before c
 - [ ] `make validate` passes
 - [ ] `make pre-commit` passes — never `--no-verify`
 - [ ] Every affected cookiecutter variant still generates, lints and tests clean
-- [ ] `CHANGELOG.md` updated under `[Unreleased]`, with the bump level considered
+- [ ] PR title says what changed (the release lists it), with the bump level considered
 - [ ] README variables table updated if a variable was added or changed

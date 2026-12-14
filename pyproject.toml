@@ -36,7 +36,5 @@ version_scheme = "semver"
 tag_format = "v$version"
 # Read and write [project].version rather than carrying a second copy here. Without a
 # provider, `cz bump` has no source of truth -- which is how this repo ended up with a
-# CHANGELOG naming 1.1.0, a pyproject saying 0.1.0, and no tags at all.
+# release history naming 1.1.0, a pyproject saying 0.1.0, and no tags at all.
 version_provider = "pep621"
-update_changelog_on_bump = true
-changelog_incremental = true

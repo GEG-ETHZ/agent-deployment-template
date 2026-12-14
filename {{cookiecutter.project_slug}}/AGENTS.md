@@ -692,7 +692,7 @@ No custom classes, no inheritance — pure ADK syntax only.
   by `lint-pr.yml` on the PR title (squash merges use the title, not your commit messages)
 - **Pre-commit hooks**: ruff (lint + format), pyright, detect-secrets, markdownlint
   - Run `make pre-commit` before committing; never use `--no-verify`
-- **CHANGELOG**: update `CHANGELOG.md` under `[Unreleased]` for every user-facing change
+- **No `CHANGELOG.md`**: the GitHub release lists what changed, from the merged pull requests' titles
 
 ### Pre-commit (required — always fix before committing)
 
@@ -726,26 +726,16 @@ Two things enforce this, and both matter:
 - The **`commit-msg` hook** (commitizen) rejects non-conforming *commit messages* locally.
 - **`lint-pr.yml`** checks the **PR title** in CI. This is not redundant: a squash merge
   discards the branch's commit messages and uses the PR title as the subject of the commit
-  that lands on `main` — the one `cz bump` reads to build `CHANGELOG.md`. The local hook is
+  that lands on `main` — and the title the GitHub release lists as what changed. The local hook is
   also bypassable with `--no-verify` or by committing through the GitHub web UI.
 
 Both accept the same set of types, so a message the hook accepts is always a valid PR title.
 
-### CHANGELOG (update for every user-facing change)
+### Releases (no changelog)
 
-Add an entry under `[Unreleased]` in `CHANGELOG.md` before committing. Use Keep a Changelog format:
-
-```markdown
-## [Unreleased]
-
-### Added
-- Calendar lookup tool powered by Google Calendar API
-
-### Fixed
-- Web search stub now includes query in snippet for easier local debugging
-```
-
-Run `cz bump` (via `uv run cz bump`) to cut a release and move unreleased entries to a dated section.
+There is no `CHANGELOG.md`. Cut a release with `uv run cz bump` (bumps the version, commits and
+tags), push the tag, then run `gh release create vX.Y.Z --generate-notes`: the GitHub release
+lists what changed, from the merged pull requests' titles.
 
 ### Things that will bite you
 
@@ -819,7 +809,7 @@ Run `cz bump` (via `uv run cz bump`) to cut a release and move unreleased entrie
   container, so a deploy with `MODEL_PROVIDER=anthropic` or `openai` goes green and every request
   then fails. Local runs and tests pass because `.env` supplies the key.
 - **A squash merge uses the PR title, not your commit messages.** That title is what
-  `cz bump` reads to build the changelog, which is why `lint-pr.yml` checks it separately
+  the GitHub release lists as what changed, which is why `lint-pr.yml` checks it separately
   from the local commit-msg hook.
 
 ### Definition of done
@@ -828,7 +818,6 @@ Run `cz bump` (via `uv run cz bump`) to cut a release and move unreleased entrie
 - [ ] `make test` passes, with combined-suite coverage at or above the configured floor
 - [ ] `make eval` reviewed if prompts, tools or safety behaviour changed (`make eval-check` if
       only the eval suite changed)
-- [ ] `CHANGELOG.md` updated under `[Unreleased]`
 - [ ] PR title is a valid conventional commit
 - [ ] If deployed: `make health-check` passes, and `make logs` / `make traces` show the
       expected events for a tool call

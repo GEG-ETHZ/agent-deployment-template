@@ -49,7 +49,7 @@ lands on `main`.
 
 - [ ] All CI checks pass
 - [ ] One approval from a team member
-- [ ] `CHANGELOG.md` updated under `[Unreleased]` for user-facing changes
+- [ ] PR title says what changed; the GitHub release lists the merged pull requests' titles
 - [ ] New tools have unit tests in `tests/unit/`
 - [ ] Prompt changes have a corresponding `tests/evals/promptfoo.yaml` test case
 
