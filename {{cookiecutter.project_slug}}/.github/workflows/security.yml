@@ -112,5 +112,5 @@ jobs:
           # VERSION defaults to `latest` -- so pinning the action SHA alone still pulls a
           # floating scanner image at run time. This pins what actually executes. Keep it
           # in step with the SHA above; goreleaser publishes the tag without the leading v.
-          version: "3.97.5"
+          version: "3.100.1"
           extra_args: --only-verified
