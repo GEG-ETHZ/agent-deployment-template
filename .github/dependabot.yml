@@ -26,9 +26,9 @@ updates:
       - "/[^.]*/.github/workflows"
     schedule:
       interval: monthly
-    # Same hold as uv below: a bad release has seven days to be pulled before it is offered.
+    # Same hold as uv below: a bad release has 14 days to be pulled before it is offered.
     cooldown:
-      default-days: 7
+      default-days: 14
     commit-message:
       prefix: ci
     groups:
@@ -39,6 +39,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 14
     commit-message:
       prefix: chore
     groups:
@@ -49,10 +51,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    # GitHub already holds a new release for 3 days before offering it. Seven gives a bad
+    # GitHub already holds a new release for 3 days before offering it. 14 days give a bad
     # release time to be yanked before it reaches a pull request here.
     cooldown:
-      default-days: 7
+      default-days: 14
     commit-message:
       prefix: chore
     groups:
